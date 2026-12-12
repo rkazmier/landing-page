@@ -1,19 +1,26 @@
 """
-Generator plików logo Steel Valley (wariant C: stalowa tarcza „V" + krzyż w stylu SKMR3).
+Generator plików logo Steel Valley — znak „wieniec z bruzd i dno pocisku”
+(kierunek „Gunmetal & Brass”, wspólny z events.steel-valley.pl).
+
+Znak: sześć skręconych mosiężnych elementów (bruzdy gwintu) i w środku dno pocisku
+z sześcioma płytkimi wyciskami bruzd na obwodzie. Wyciski mają długość złotych
+elementów i są przesunięte wzdłuż ich skrętu. Kropka w środku: czerwona na jasnym
+dnie (wersja na ciemne tło), biała na ciemnym dnie (wersja na jasne tło).
 
 Wynik:
-  src/assets/logo/*.svg      — wektorowe źródła do strony i innych materiałów
-  public/favicon.svg         — favicon (jasny/ciemny motyw przeglądarki)
-  public/favicon.ico         — fallback 16/32/48 px
+  src/assets/logo/*.svg       — wektorowe źródła do strony i innych materiałów
+  public/favicon.svg          — favicon (znak na grafitowym kafelku)
+  public/favicon.ico          — fallback 16/32/48 px
   public/apple-touch-icon.png — 180 px
 
 Uruchomienie (z katalogu repozytorium):
   pip install fonttools brotli
   python3 scripts/logo/build.py
 Wymaga: rsvg-convert i ImageMagick (convert) do plików PNG/ICO.
-Napisy w logo poziomym są zamieniane na krzywe z fontu Inter (public/fonts/),
-więc pliki SVG nie zależą od zainstalowanych fontów.
+Napisy w logo poziomym są zamieniane na krzywe z fontów Archivo Expanded i JetBrains Mono
+(public/fonts/), więc pliki SVG nie zależą od zainstalowanych fontów.
 """
+import math
 import pathlib
 import subprocess
 import tempfile
@@ -27,49 +34,73 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "src/assets/logo"
 PUBLIC = ROOT / "public"
 
-# ---- Kolory ----
-STEEL = "#AEB7BF"        # stal (znak podstawowy, na ciemne tło)
-STEEL_DARK = "#7A848D"   # ciemniejsza stal (na jasne tło)
-GRAPHITE = "#16191D"     # krzyż celowniczy / ciemne tło
-RED = "#E0482E"          # kropka w środku (podświetlana siatka)
-LIGHT_TEXT = "#EEF0F1"
-LIGHT_MUTED = "#AEB7BF"
-DARK_TEXT = "#1A1D21"
-DARK_MUTED = "#51575E"
+# ---- Kolory (tokens.css) ----
+BRASS = "#C9A15A"        # --color-highlight
+BRASS_TEXT = "#8A6420"   # --color-brass-text
+RED = "#E0482E"          # --color-signal
+INK = "#0E1114"          # --color-dark
+DISC_LIGHT = "#D9DEE3"   # dno pocisku na ciemne tło
+DISC_DARK = "#2C343D"    # dno pocisku na jasne tło
+LIGHT_TEXT = "#E9ECEF"
+DARK_TEXT = "#12161A"
 
-# ---- Geometria znaku (układ 200 × 240) ----
-SHIELD = "M14 14H186V40Q174 144 100 232Q26 144 14 40Z"
-VIEWBOX = "10 10 180 226"
-RET_THIN = "M62 92H93M107 92H138M100 62V85M100 99V150"
-RET_TICKS = "M80 86V98M120 86V98M94 72H106M94 112H106M94 132H106"
-RET_POSTS = "M36 92H62M138 92H164M100 32V62M100 150V182"
-# uproszczony krzyż do małych rozmiarów (favicon)
-RET_SMALL = "M36 92H84M116 92H164M100 32V76M100 108V182"
+# ---- Geometria znaku (układ 120 × 120, środek 60,60) ----
+N = 6                    # liczba elementów wieńca i wycisków
+STEP = 360 / N
+SPAN = 40                # kąt złotego elementu (2/3 kroku)
+TWIST = 22               # skręt elementu między r=38 a r=57
+R_IN, R_OUT = 38, 57     # wieniec
+R_DISC = 26              # dno pocisku
+DOT = 5                  # kropka w środku
+OFFSET = TWIST * (R_DISC - R_IN) / (R_OUT - R_IN)  # wyciski „po linii skrętu”
 
 
-def reticle(color, dot=True):
-    out = (
-        f'<g fill="none" stroke="{color}">'
-        f'<path stroke-width="2.2" d="{RET_THIN}"/>'
-        f'<path stroke-width="1.8" d="{RET_TICKS}"/>'
-        f'<path stroke-width="6.5" d="{RET_POSTS}"/>'
-        f"</g>"
-    )
-    if dot:
-        out += f'<circle cx="100" cy="92" r="2.8" fill="{RED}"/>'
+def pt(r, a):
+    a = math.radians(a)
+    return 60 + r * math.cos(a), 60 + r * math.sin(a)
+
+
+def f(p):
+    return f"{p[0]:.2f} {p[1]:.2f}"
+
+
+def ring_path():
+    out = ""
+    for k in range(N):
+        a = k * STEP - 90
+        ps = [pt(R_IN, a), pt(R_IN, a + SPAN), pt(R_OUT, a + SPAN + TWIST), pt(R_OUT, a + TWIST)]
+        out += "M" + " L".join(f(p) for p in ps) + "Z"
     return out
 
 
-def mark_body(steel, reticle_color=GRAPHITE, dot=True):
-    return f'<path fill="{steel}" d="{SHIELD}"/>' + reticle(reticle_color, dot)
+def disc_path(depth):
+    t = TWIST * depth / (R_OUT - R_IN)
+    n0s = [k * STEP - 90 + OFFSET for k in range(N)]
+    r, ri = R_DISC, R_DISC - depth
+    d = "M" + f(pt(r, n0s[0]))
+    for k in range(N):
+        n0 = n0s[k]
+        n1 = n0 + SPAN
+        nx = n0s[(k + 1) % N] + (360 if k == N - 1 else 0)
+        d += (f" L{f(pt(ri, n0 - t))} A{ri} {ri} 0 0 1 {f(pt(ri, n1 - t))}"
+              f" L{f(pt(r, n1))} A{r} {r} 0 0 1 {f(pt(r, nx))}")
+    return d + "Z"
+
+
+def mark_body(disc, dot, depth=3.5, dot_r=DOT, ring=BRASS):
+    return (f'<path fill="{ring}" d="{ring_path()}"/>'
+            f'<path fill="{disc}" d="{disc_path(depth)}"/>'
+            f'<circle cx="60" cy="60" r="{dot_r}" fill="{dot}"/>')
+
+
+ON_DARK = dict(disc=DISC_LIGHT, dot=RED)
+ON_LIGHT = dict(disc=DISC_DARK, dot="#FFFFFF")
 
 
 def svg(viewbox, body, title, w=None, h=None):
     size = f' width="{w}" height="{h}"' if w else ""
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{viewbox}"{size} role="img">'
-        f"<title>{title}</title>{body}</svg>\n"
-    )
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{viewbox}"{size} role="img">'
+            f"<title>{title}</title>{body}</svg>\n")
 
 
 # ---- Napisy jako krzywe ----
@@ -78,20 +109,15 @@ def text_path(font_file, text, size, tracking_em, x, baseline):
     font = TTFont(font_file)
     cmap = font.getBestCmap()
     gs = font.getGlyphSet()
-    upm = font["head"].unitsPerEm
-    scale = size / upm
+    scale = size / font["head"].unitsPerEm
     pen = SVGPathPen(gs)
     cursor = 0.0
-    last_adv = 0.0
     for ch in text:
         name = cmap[ord(ch)]
-        adv = font["hmtx"][name][0]
         tp = TransformPen(pen, (scale, 0, 0, -scale, x + cursor, baseline))
         gs[name].draw(tp)
-        last_adv = adv * scale
-        cursor += last_adv + tracking_em * size
-    width = cursor - tracking_em * size
-    return pen.getCommands(), width
+        cursor += font["hmtx"][name][0] * scale + tracking_em * size
+    return pen.getCommands(), cursor - tracking_em * size
 
 
 def cap_height(font_file, size):
@@ -102,39 +128,28 @@ def cap_height(font_file, size):
     return bp.bounds[3] * size / font["head"].unitsPerEm
 
 
-def lockup(steel, text, muted, title):
-    display = PUBLIC / "fonts/inter-display-600.woff2"
-    inter = PUBLIC / "fonts/inter-600.woff2"
-    # znak: 180 × 226 jednostek, napisy obok
-    x0 = 10 + 180 + 44
-    size1, size2 = 92, 30
-    ch1, ch2 = cap_height(display, size1), cap_height(inter, size2)
-    gap = 26
-    block = ch1 + gap + ch2
-    top = 10 + (226 - block) / 2 - 8  # optyczne wyrównanie do górnej części tarczy
-    d1, w1 = text_path(display, "STEEL VALLEY", size1, 0.02, x0, top + ch1)
-    d2, w2 = text_path(inter, "LONG RANGE", size2, 0.42, x0, top + ch1 + gap + ch2)
-    width = x0 + max(w1, w2) + 10
-    body = (
-        mark_body(steel)
-        + f'<path fill="{text}" d="{d1}"/>'
-        + f'<path fill="{muted}" d="{d2}"/>'
-    )
-    return svg(f"0 0 {width:.0f} 246", body, title)
+def lockup(colors, text, label, title):
+    display = PUBLIC / "fonts/archivo-expanded-700.woff2"
+    mono = PUBLIC / "fonts/jetbrains-mono-500.woff2"
+    x0 = 120 + 22
+    size1, size2 = 40, 13
+    ch1, ch2 = cap_height(display, size1), cap_height(mono, size2)
+    gap = 13
+    top = (120 - (ch1 + gap + ch2)) / 2
+    d1, w1 = text_path(display, "Steel Valley", size1, -0.02, x0, top + ch1)
+    d2, w2 = text_path(mono, "LONG RANGE", size2, 0.16, x0, top + ch1 + gap + ch2)
+    width = x0 + max(w1, w2) + 4
+    body = (mark_body(**colors)
+            + f'<path fill="{text}" d="{d1}"/>'
+            + f'<path fill="{label}" d="{d2}"/>')
+    return svg(f"0 0 {width:.0f} 120", body, title)
 
 
-def favicon():
-    # kwadratowy kadr, uproszczony krzyż; kolor stali zależny od motywu przeglądarki
-    style = (
-        "<style>.s{fill:%s}.r{stroke:%s}"
-        "@media (prefers-color-scheme:dark){.s{fill:%s}}</style>" % (STEEL_DARK, GRAPHITE, STEEL)
-    )
-    body = (
-        style
-        + f'<path class="s" d="{SHIELD}"/>'
-        + f'<path class="r" fill="none" stroke-width="13" d="{RET_SMALL}"/>'
-    )
-    return svg("-9 14 218 218", body, "Steel Valley")
+def tile(size_vb=120, scale=0.84):
+    # znak na grafitowym kafelku; głębsze wyciski i większa kropka do małych rozmiarów
+    return (f'<rect width="{size_vb}" height="{size_vb}" rx="{26 * size_vb / 120:.0f}" fill="{INK}"/>'
+            f'<g transform="translate({size_vb / 2} {size_vb / 2}) scale({scale * size_vb / 120}) translate(-60 -60)">'
+            f'{mark_body(depth=6, dot_r=8, **ON_DARK)}</g>')
 
 
 def write(path, content):
@@ -144,32 +159,28 @@ def write(path, content):
 
 
 def main():
+    vb = "0 0 120 120"
     write(ASSETS / "steel-valley-znak.svg",
-          svg(VIEWBOX, mark_body(STEEL), "Steel Valley — znak (na ciemne tło)"))
+          svg(vb, mark_body(**ON_DARK), "Steel Valley — znak (na ciemne tło)"))
     write(ASSETS / "steel-valley-znak-jasne-tlo.svg",
-          svg(VIEWBOX, mark_body(STEEL_DARK), "Steel Valley — znak (na jasne tło)"))
-    mono = (
-        '<defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="240">'
-        f'<path fill="#fff" d="{SHIELD}"/>{reticle("#000", dot=False)}'
-        '<circle cx="100" cy="92" r="2.8" fill="#000"/></mask></defs>'
-        f'<path fill="#000" mask="url(#m)" d="{SHIELD}"/>'
-    )
-    write(ASSETS / "steel-valley-znak-mono.svg",
-          svg(VIEWBOX, mono, "Steel Valley — znak jednokolorowy"))
+          svg(vb, mark_body(**ON_LIGHT), "Steel Valley — znak (na jasne tło)"))
+    mono = ('<defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">'
+            '<rect width="120" height="120" fill="#fff"/>'
+            f'<circle cx="60" cy="60" r="{DOT}" fill="#000"/></mask></defs>'
+            f'<g fill="#000" mask="url(#m)"><path d="{ring_path()}"/><path d="{disc_path(3.5)}"/></g>')
+    write(ASSETS / "steel-valley-znak-mono.svg", svg(vb, mono, "Steel Valley — znak jednokolorowy"))
     write(ASSETS / "steel-valley-logo-poziome-ciemne-tlo.svg",
-          lockup(STEEL, LIGHT_TEXT, LIGHT_MUTED, "Steel Valley Long Range"))
+          lockup(ON_DARK, LIGHT_TEXT, BRASS, "Steel Valley Long Range"))
     write(ASSETS / "steel-valley-logo-poziome-jasne-tlo.svg",
-          lockup(STEEL_DARK, DARK_TEXT, DARK_MUTED, "Steel Valley Long Range"))
-    fav = favicon()
+          lockup(ON_LIGHT, DARK_TEXT, BRASS_TEXT, "Steel Valley Long Range"))
+    fav = svg(vb, tile(), "Steel Valley")
     write(ASSETS / "favicon.svg", fav)
     write(PUBLIC / "favicon.svg", fav)
 
     # ---- Rastry ----
     with tempfile.TemporaryDirectory() as tmp:
         tmp = pathlib.Path(tmp)
-        # favicon.ico: wersja na jasne tło (bez media query, której rsvg nie zna)
-        flat = fav.replace("@media (prefers-color-scheme:dark){.s{fill:%s}}" % STEEL, "")
-        (tmp / "fav.svg").write_text(flat)
+        (tmp / "fav.svg").write_text(fav)
         pngs = []
         for s in (16, 32, 48):
             p = tmp / f"f{s}.png"
@@ -177,13 +188,11 @@ def main():
             pngs.append(str(p))
         subprocess.run(["convert", *pngs, PUBLIC / "favicon.ico"], check=True)
         print("zapisano public/favicon.ico")
-        # apple-touch-icon: znak na grafitowym tle
-        touch = svg(
-            "0 0 180 180",
-            f'<rect width="180" height="180" fill="{GRAPHITE}"/>'
-            f'<g transform="translate(26 12) scale(0.64)">{mark_body(STEEL)}</g>',
-            "Steel Valley",
-        )
+        # apple-touch-icon: pełny kwadrat (iOS sam zaokrągla rogi)
+        touch = svg("0 0 180 180",
+                    f'<rect width="180" height="180" fill="{INK}"/>'
+                    f'<g transform="translate(90 90) scale(1.2) translate(-60 -60)">{mark_body(**ON_DARK)}</g>',
+                    "Steel Valley")
         (tmp / "touch.svg").write_text(touch)
         subprocess.run(["rsvg-convert", "-w", "180", "-h", "180", "-o", PUBLIC / "apple-touch-icon.png", tmp / "touch.svg"], check=True)
         print("zapisano public/apple-touch-icon.png")

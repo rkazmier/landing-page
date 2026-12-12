@@ -129,9 +129,9 @@
 - [ ] Dane celów w jednym pliku; hotele i atrakcje w jednym pliku z treścią
 
 ### NFR-7 — Wygląd (Must)
-- [ ] Charakter „premium", jasny motyw; kierunek wizualny (makieta strony głównej w wersji mobile) zatwierdza właściciel przed wdrożeniem sekcji
+- [ ] Charakter „premium"; kierunek wizualny „Gunmetal & Brass” wspólny z events.steel-valley.pl (ADR 0006): ciemne nagłówek, hero i stopka, jasne sekcje z treścią
 - [ ] Kolory, fonty i logo zdefiniowane jako zmienne (tokeny) w jednym miejscu; podmiana logo i kolorów nie wymaga zmian w komponentach
-- [ ] Do czasu dostarczenia logo używany jest logotyp tekstowy „Steel Valley Long Range"
+- [ ] Logo: znak „wieniec z bruzd i dno pocisku” z logotypem „Steel Valley / Long Range” (pliki: `src/assets/logo/`, generator: `scripts/logo/build.py`)
 
 ## Rozstrzygnięte w wywiadzie
 Astro ([ADR 0001](adr/0001-generator-astro.md)), wersje językowe ([ADR 0002](adr/0002-wersje-jezykowe.md)), kształty celów, osie planu i pomiar rozmiarów ([ADR 0003](adr/0003-dane-celow-i-plan.md)), mapa z OpenStreetMap i jej kadr ([ADR 0004](adr/0004-mapa-statyczna.md)), brak analityki ([ADR 0005](adr/0005-brak-analityki.md)), styl (premium, jasny motyw, mobile-first), przedpole 160 m z wałami po obwodzie, adres, telefon, godziny otwarcia, brak e-maila w stopce.

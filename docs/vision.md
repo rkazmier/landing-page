@@ -28,7 +28,7 @@ Polski (domyślny), angielski, niemiecki, litewski, czeski i słowacki. Każda w
 ## Styl wizualny
 - Charakter „premium", jasny motyw
 - Podejście mobile-first (projektowanie od najmniejszego ekranu w górę)
-- Logo dostarczy właściciel później; do tego czasu logotyp tekstowy „Steel Valley Long Range"
+- Logo dostarczy właściciel później; do tego czasu logotyp tekstowy „Steel Valley Long Range" (zrealizowane w grudniu 2026: znak „wieniec z bruzd i dno pocisku”, ADR 0006)
 - Kolory, fonty i logo jako zmienne w jednym miejscu, żeby dało się je łatwo podmienić
 
 ## Miary sukcesu

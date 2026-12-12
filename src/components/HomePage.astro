@@ -43,11 +43,36 @@ const headerNav = [
 <BaseLayout locale={locale} title={d.meta.title} description={d.meta.description} nav={headerNav}>
   <ConstructionNotice locale={locale} />
 
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="container">
+  <section class="hero on-dark" aria-labelledby="hero-title">
+    <svg class="hero-art" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <g class="contours" fill="none">
+        <path d="M820 320c0-150 160-260 330-240s250 160 220 290-190 210-330 190-220-110-220-240z" />
+        <path d="M860 325c0-120 130-210 270-195s205 130 180 235-155 170-270 155-180-90-180-195z" />
+        <path d="M900 330c0-90 100-160 210-150s160 100 140 180-120 130-210 120-140-70-140-150z" />
+        <path d="M945 335c0-60 70-110 150-102s115 70 100 125-85 90-150 82-100-50-100-105z" />
+        <path d="M990 340c0-32 40-60 95-55s75 40 65 72-55 52-98 46-62-30-62-63z" />
+        <path d="M-60 560c200-60 380-40 560 20s420 80 620 10 360-60 380-40" />
+        <path d="M-60 610c210-50 390-30 570 25s420 70 620 5 360-50 380-30" />
+      </g>
+      <g class="reticle" fill="none">
+        <circle cx="1085" cy="335" r="210" />
+        <path d="M1085 80v110M1085 480v110M820 335h130M1220 335h130" />
+      </g>
+      <circle class="reticle-dot" cx="1085" cy="335" r="4" />
+    </svg>
+    <div class="container hero-inner">
       <p class="eyebrow">{d.hero.eyebrow}</p>
-      <h1 id="hero-title">{brand.name}</h1>
+      <h1 id="hero-title">{brand.wordmark.primary} <span class="hero-accent">{brand.wordmark.secondary}</span></h1>
       <p class="lead">{d.hero.lead}</p>
+      <p class="hero-actions">
+        <a class="button button--primary" href={links.calendar}>{d.nav.calendar} <span aria-hidden="true">→</span></a>
+        <a class="button" href={links.offer}>{d.nav.offer}</a>
+      </p>
+    </div>
+    <div class="container" aria-hidden="true">
+      <div class="ruler mono">
+        <span>0 m</span><span>100</span><span>200</span><span>300</span><span>400</span><span>500</span><span>600</span><span>700</span><span>800</span><span>900</span><span class="ruler-end">1000 m</span>
+      </div>
     </div>
   </section>
 
@@ -62,16 +87,90 @@ const headerNav = [
 
 <style>
   .hero {
-    padding-block: var(--space-8) var(--space-section);
-    border-bottom: var(--border-width) solid var(--color-border);
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(3.5rem, 2rem + 6vw, 7.5rem) var(--space-5);
+  }
+
+  .hero-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .contours {
+    stroke: var(--color-line-dark);
+    stroke-width: 1;
+  }
+
+  .reticle {
+    stroke: var(--color-highlight);
+    stroke-opacity: 0.35;
+  }
+
+  .reticle-dot {
+    fill: var(--color-signal);
+  }
+
+  .hero-inner {
+    position: relative;
   }
 
   .hero h1 {
-    max-width: 16ch;
+    max-width: 14ch;
+    margin-bottom: var(--space-5);
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+  }
+
+  .hero-accent {
+    color: var(--color-highlight);
   }
 
   .hero .lead {
     max-width: 52ch;
-    margin-bottom: 0;
+    color: var(--color-on-dark-muted);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: var(--space-6) 0 0;
+  }
+
+  .ruler {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-top: clamp(3rem, 2rem + 4vw, 5.5rem);
+    padding-top: var(--space-2);
+    border-top: var(--border-width) solid var(--color-line-dark);
+    color: var(--color-on-dark-label);
+    font-size: 0.6875rem;
+  }
+
+  .ruler-end {
+    color: var(--color-highlight);
+  }
+
+  /* Na wąskich ekranach co druga wartość, żeby linijka się nie ścisnęła */
+  @media (max-width: 40em) {
+    .ruler span:nth-child(even) {
+      display: none;
+    }
+  }
+
+  @media print {
+    .hero-art,
+    .ruler,
+    .hero-actions {
+      display: none;
+    }
   }
 </style>

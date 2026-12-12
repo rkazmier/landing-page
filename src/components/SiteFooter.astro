@@ -132,19 +132,21 @@ const year = new Date().getFullYear();
 
   .footer-title {
     margin: 0 0 var(--space-4);
-    color: var(--color-on-dark);
-    font-size: var(--text-sm);
-    font-weight: var(--font-weight-strong);
+    color: var(--color-highlight);
+    font-family: var(--font-mono);
+    font-size: var(--text-eyebrow);
+    font-weight: var(--font-weight-medium);
     letter-spacing: var(--tracking-wide);
     text-transform: uppercase;
   }
 
   .footer-subtitle {
     margin: var(--space-4) 0 var(--space-2);
-    color: var(--color-on-dark);
+    color: var(--color-on-dark-label);
+    font-family: var(--font-body);
     font-size: var(--text-sm);
     font-weight: var(--font-weight-strong);
-    opacity: 0.8;
+    letter-spacing: 0;
   }
 
   .footer-subtitle:first-of-type {
@@ -155,7 +157,8 @@ const year = new Date().getFullYear();
     margin: 0 0 var(--space-4);
     font-family: var(--font-heading);
     font-size: var(--text-lg);
-    font-weight: var(--font-weight-strong);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-display);
   }
 
   .footer-facts {
@@ -165,8 +168,8 @@ const year = new Date().getFullYear();
   }
 
   .footer-facts dt {
+    color: var(--color-on-dark-label);
     font-size: var(--text-sm);
-    opacity: 0.8;
   }
 
   .footer-facts dd {
@@ -174,6 +177,7 @@ const year = new Date().getFullYear();
   }
 
   .coords {
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
   }
@@ -184,8 +188,9 @@ const year = new Date().getFullYear();
 
   .footer-phone {
     margin: 0;
+    font-family: var(--font-mono);
     font-size: var(--text-h3);
-    font-weight: var(--font-weight-strong);
+    font-weight: var(--font-weight-medium);
   }
 
   .footer-phone a {
@@ -232,7 +237,7 @@ const year = new Date().getFullYear();
     gap: var(--space-2) var(--space-6);
     margin-top: var(--space-7);
     padding-top: var(--space-5);
-    border-top: var(--border-width) solid color-mix(in srgb, var(--color-on-dark) 25%, transparent);
+    border-top: var(--border-width) solid var(--color-line-dark);
     font-size: var(--text-sm);
   }
 

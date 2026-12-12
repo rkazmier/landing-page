@@ -33,7 +33,7 @@ interface Props {
 
 const { items, navLabel, menuLabel, homeLabel = brand.name, homeHref = withBase(), locale } = Astro.props;
 ---
-<header class="site-header">
+<header class="site-header on-dark">
   <div class="container header-inner">
     <a class="brand" href={homeHref} aria-label={homeLabel}>
       <Logo />
@@ -230,9 +230,13 @@ const { items, navLabel, menuLabel, homeLabel = brand.name, homeHref = withBase(
     border-radius: var(--radius-md);
   }
 
+  .site-nav a {
+    color: var(--color-on-dark-muted);
+  }
+
   .site-nav a:hover {
-    color: var(--color-accent);
-    background: var(--color-surface-alt);
+    color: var(--color-on-dark);
+    background: var(--color-gunmetal);
   }
 
   /* Z JavaScriptem: panel rozwijany pod nagłówkiem */
