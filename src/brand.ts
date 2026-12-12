@@ -9,7 +9,8 @@
  * Ustawienie `logo: null` przywraca sam logotyp tekstowy. Komponenty nie wymagają zmian.
  * Kolory i fonty strony: src/styles/tokens.css.
  */
-import mark from './assets/logo/steel-valley-znak-jasne-tlo.svg';
+// Nagłówek strony jest ciemny (klasa .on-dark), więc używamy znaku na ciemne tło.
+import mark from './assets/logo/steel-valley-znak.svg';
 
 export interface BrandLogo {
   /** Znak graficzny zaimportowany z src/assets/ */

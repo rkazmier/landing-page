@@ -1,6 +1,7 @@
 ---
 /**
- * Lokalne fonty (public/fonts/, licencja OFL: public/fonts/OFL.txt).
+ * Lokalne fonty (public/fonts/, licencja OFL: OFL.txt — Inter, OFL-Archivo.txt, OFL-JetBrainsMono.txt).
+ * Archivo Expanded = statyczna instancja Archivo (wdth 118, wght 700); JetBrains Mono 400/500 — liczby i etykiety.
  * Podzbiór znaków: latin + latin-ext (pl, en, de, lt, cs, sk), format WOFF2.
  * Żadnych zasobów z zewnętrznych domen.
  * Deklaracje są tutaj, a nie w pliku CSS, bo adres musi zawierać ścieżkę bazową.
@@ -10,7 +11,10 @@ import { withBase } from '../utils/url';
 const fonts = [
   { family: 'Inter', weight: 400, file: 'fonts/inter-400.woff2', preload: true },
   { family: 'Inter', weight: 600, file: 'fonts/inter-600.woff2', preload: false },
-  { family: 'Inter Display', weight: 600, file: 'fonts/inter-display-600.woff2', preload: true },
+  { family: 'Inter Display', weight: 600, file: 'fonts/inter-display-600.woff2', preload: false },
+  { family: 'Archivo Expanded', weight: 700, file: 'fonts/archivo-expanded-700.woff2', preload: true },
+  { family: 'JetBrains Mono', weight: 400, file: 'fonts/jetbrains-mono-400.woff2', preload: false },
+  { family: 'JetBrains Mono', weight: 500, file: 'fonts/jetbrains-mono-500.woff2', preload: false },
 ];
 
 const css = fonts

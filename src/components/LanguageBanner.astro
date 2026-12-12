@@ -120,7 +120,7 @@ const messages = Object.fromEntries(
 
 <style>
   .lang-banner {
-    background: var(--color-dark);
+    background: var(--color-gunmetal);
     color: var(--color-on-dark);
     font-size: var(--text-sm);
   }
@@ -156,27 +156,30 @@ const messages = Object.fromEntries(
     padding: var(--space-2) var(--space-4);
     font: inherit;
     font-weight: var(--font-weight-strong);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
   .lang-banner-action {
-    background: var(--color-on-dark);
+    background: var(--color-highlight);
     color: var(--color-dark);
+    border: var(--border-width) solid var(--color-highlight);
     text-decoration: none;
   }
 
   .lang-banner-action:hover {
-    background: var(--color-surface);
+    background: var(--color-on-dark);
+    border-color: var(--color-on-dark);
+    color: var(--color-dark);
   }
 
   .lang-banner-close {
     background: transparent;
     color: var(--color-on-dark);
-    border: var(--border-width) solid currentColor;
+    border: var(--border-width) solid var(--color-line-dark-strong);
   }
 
   .lang-banner :focus-visible {
-    outline-color: var(--color-on-dark);
+    outline-color: var(--color-highlight);
   }
 </style>
